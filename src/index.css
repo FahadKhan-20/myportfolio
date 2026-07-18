@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  --font-heading: 'Outfit', sans-serif;
+}
+
+:root {
+  /* Dynamic accent color properties controlled by cursor position */
+  --accent-hue: 280;
+  --accent-sat: 85%;
+  --accent-light: 65%;
+  
+  --accent-color: hsl(var(--accent-hue), var(--accent-sat), var(--accent-light));
+  --accent-color-glow: hsla(var(--accent-hue), var(--accent-sat), var(--accent-light), 0.15);
+  --accent-color-border: hsla(var(--accent-hue), var(--accent-sat), var(--accent-light), 0.3);
+}
+
+/* Global resets and body styling */
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: #050508;
+  color: #e2e8f0;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+/* Glassmorphism styling utilities */
+.glass-card {
+  background: rgba(10, 10, 18, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-card:hover {
+  border-color: var(--accent-color-border);
+  box-shadow: 0 8px 32px 0 var(--accent-color-glow);
+}
+
+.glass-nav {
+  background: rgba(5, 5, 8, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+/* Custom scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050508;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-color-border);
+}
+
+/* Custom interactive background radial mesh */
+.gradient-bg {
+  background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--accent-color-glow) 0%, rgba(5, 5, 8, 0) 50%), #050508;
+}
+
+/* Custom cursor elements */
+.custom-cursor {
+  width: 8px;
+  height: 8px;
+  background-color: var(--accent-color);
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s, height 0.2s, background-color 0.2s;
+}
+
+.custom-cursor-ring {
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--accent-color);
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: transform 0.08s ease-out, width 0.2s, height 0.2s, border-color 0.2s;
+}
+
+/* Custom styles for glowing elements */
+.accent-glow-hover:hover {
+  text-shadow: 0 0 10px var(--accent-color);
+}
+
+.accent-bg-glow {
+  background-color: var(--accent-color);
+  box-shadow: 0 0 20px 5px var(--accent-color-glow);
+}
+
+.accent-border-glow:hover {
+  border-color: var(--accent-color);
+  box-shadow: inset 0 0 10px var(--accent-color-glow);
+}
+
+/* Hide scrollbar utility for components */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle breathing animation for fallback or elements */
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+.animate-breathe {
+  animation: breathe 5s ease-in-out infinite;
+}
