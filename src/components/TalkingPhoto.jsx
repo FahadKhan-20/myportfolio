@@ -2,9 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { VolumeX, Play } from 'lucide-react';
 
-const INTRO_TEXT = "Hie, I'm Fahad Ali Khan. AI Engineer. Full-Stack Developer. Mobile App Developer. From AI and machine learning to scalable web and mobile applications, I build technology that solves real problems. Welcome to my workspace—where ideas become products.";
-
-// Precise subtitle timestamps in seconds decoded from user recording
+// Precise subtitle timestamps in seconds decoded from user video recording
 const SUBTITLE_TIMELINE = [
   { start: 0.90, end: 1.50, text: "Hie" },
   { start: 1.95, end: 3.50, text: "I'm Fahad Ali Khan." },
@@ -18,7 +16,7 @@ const SUBTITLE_TIMELINE = [
 ];
 
 export default function TalkingPhoto() {
-  const audioRef = useRef(null);
+  const videoRef = useRef(null);
   const cardRef = useRef(null);
   
   const [isPlaying, setIsPlaying] = useState(false);
@@ -43,27 +41,15 @@ export default function TalkingPhoto() {
     setRotateY(0);
   };
 
-  // Stop audio on unmount
-  useEffect(() => {
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-      }
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
-
-  // Real-time audio subtitle synchronization
+  // Real-time video subtitle synchronization
   useEffect(() => {
     let intervalId;
-    if (isPlaying && audioRef.current) {
+    if (isPlaying && videoRef.current) {
       intervalId = setInterval(() => {
-        const audio = audioRef.current;
-        if (!audio || audio.paused) return;
+        const video = videoRef.current;
+        if (!video || video.paused) return;
 
-        const time = audio.currentTime;
+        const time = video.currentTime;
         const activeSegment = SUBTITLE_TIMELINE.find(
           (seg) => time >= seg.start && time <= seg.end
         );
@@ -80,71 +66,39 @@ export default function TalkingPhoto() {
     return () => clearInterval(intervalId);
   }, [isPlaying]);
 
-  // Web Speech Synthesis Fallback
-  const playSpeechSynth = () => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(INTRO_TEXT);
-      utterance.rate = 0.95;
-      utterance.pitch = 1.0;
+  // Handle ended state
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
 
-      utterance.onboundary = (event) => {
-        if (event.name === 'word') {
-          const charIndex = event.charIndex;
-          const spokenText = INTRO_TEXT.substring(0, charIndex + event.charLength);
-          setSubtitles(spokenText);
-        }
-      };
+    const handleEnded = () => {
+      setIsPlaying(false);
+      setSubtitles('');
+    };
 
-      utterance.onend = () => {
-        setIsPlaying(false);
-        setSubtitles('');
-      };
+    video.addEventListener('ended', handleEnded);
+    return () => {
+      video.removeEventListener('ended', handleEnded);
+    };
+  }, []);
 
-      utterance.onerror = () => {
-        setIsPlaying(false);
-        setSubtitles('');
-      };
-
-      window.speechSynthesis.speak(utterance);
-    } else {
-      // Precise timer simulation fallback if speech synthesis is unsupported
-      const timeline = [
-        { time: 900, text: "Hie" },
-        { time: 1950, text: "I'm Fahad Ali Khan." },
-        { time: 3900, text: "AI Engineer." },
-        { time: 5100, text: "Full-Stack Developer." },
-        { time: 6500, text: "Mobile App Developer." },
-        { time: 9250, text: "From AI and machine learning to scalable web and mobile applications," },
-        { time: 13850, text: "I build technology that solves real problems." },
-        { time: 16650, text: "Welcome to my workspace—" },
-        { time: 18550, text: "where ideas become products." }
-      ];
-      timeline.forEach((item) => {
-        setTimeout(() => {
-          if (!audioRef.current || audioRef.current.paused) {
-            setSubtitles(item.text);
-          }
-        }, item.time);
-      });
-      // Clear after 21.5s
-      setTimeout(() => {
-        setIsPlaying(false);
-        setSubtitles('');
-      }, 21500);
-    }
-  };
+  // Stop video on unmount
+  useEffect(() => {
+    return () => {
+      if (videoRef.current) {
+        videoRef.current.pause();
+      }
+    };
+  }, []);
 
   // Toggle playback
   const handlePlayToggle = () => {
+    const video = videoRef.current;
+    if (!video) return;
+
     if (isPlaying) {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.currentTime = 0;
-      }
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      video.pause();
+      video.currentTime = 0;
       setIsPlaying(false);
       setSubtitles('');
       return;
@@ -153,52 +107,9 @@ export default function TalkingPhoto() {
     setSubtitles('');
     setIsPlaying(true);
 
-    const playAudioFile = (src, fallback) => {
-      try {
-        const audio = new Audio(src);
-        audioRef.current = audio;
-
-        audio.addEventListener('canplaythrough', () => {
-          if (audioRef.current !== audio) return;
-          audio.play().catch((err) => {
-            console.warn("Audio play failed, falling back", err);
-            fallback();
-          });
-        });
-
-        audio.addEventListener('error', () => {
-          if (audioRef.current !== audio) return;
-          fallback();
-        });
-
-        audio.addEventListener('ended', () => {
-          if (audioRef.current === audio) {
-            setIsPlaying(false);
-            setSubtitles('');
-          }
-        });
-
-        // Timeout fallback
-        setTimeout(() => {
-          if (audioRef.current !== audio) return;
-          if (audio.networkState === 3 || audio.readyState === 0) {
-            fallback();
-          }
-        }, 1500);
-
-      } catch (e) {
-        console.warn("Audio element initialization failed", e);
-        fallback();
-      }
-    };
-
-    // Chain audio files: intro.mp3.m4a -> intro.m4a -> intro.mp3 -> speech synth
-    playAudioFile('/audio/intro.mp3.m4a', () => {
-      playAudioFile('/audio/intro.m4a', () => {
-        playAudioFile('/audio/intro.mp3', () => {
-          playSpeechSynth();
-        });
-      });
+    video.play().catch((err) => {
+      console.warn("Video play failed", err);
+      setIsPlaying(false);
     });
   };
 
@@ -217,13 +128,15 @@ export default function TalkingPhoto() {
             transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
             transition: 'transform 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
           }}
-          className="relative w-80 h-96 md:w-[350px] md:h-[420px] rounded-3xl overflow-hidden border border-white/10 glass-card"
+          className="relative w-80 h-96 md:w-[350px] md:h-[420px] rounded-3xl overflow-hidden border border-white/10 glass-card bg-black"
         >
-          {/* Avatar Image */}
-          <img
-            src="/hero.png"
-            alt="Fahad Ali Khan"
-            className="w-full h-full object-cover select-none pointer-events-none transform group-hover:scale-105 transition-transform duration-500"
+          {/* Avatar Video */}
+          <video
+            ref={videoRef}
+            src="/hero.mp4"
+            poster="/hero.png"
+            playsInline
+            className="w-full h-full object-cover select-none pointer-events-none transform group-hover:scale-102 transition-transform duration-500"
           />
 
           {/* Audio Pulsing Ring */}
