@@ -4,15 +4,19 @@ import { VolumeX, Play } from 'lucide-react';
 
 // Precise subtitle timestamps in seconds decoded from user video recording
 const SUBTITLE_TIMELINE = [
-  { start: 0.90, end: 1.50, text: "Hie" },
-  { start: 1.95, end: 3.50, text: "I'm Fahad Ali Khan." },
-  { start: 3.90, end: 4.80, text: "AI Engineer." },
-  { start: 5.10, end: 6.00, text: "Full-Stack Developer." },
-  { start: 6.50, end: 8.50, text: "Mobile App Developer." },
-  { start: 9.25, end: 13.50, text: "From AI and machine learning to scalable web and mobile applications," },
-  { start: 13.85, end: 16.30, text: "I build technology that solves real problems." },
-  { start: 16.65, end: 18.20, text: "Welcome to my workspace—" },
-  { start: 18.55, end: 21.50, text: "where ideas become products." }
+  { start: 0.10, end: 0.35, text: "Hie" },
+  { start: 0.50, end: 1.40, text: "I'm Fahad Ali Khan." },
+  { start: 1.45, end: 2.15, text: "AI Engineer." },
+  { start: 2.30, end: 3.00, text: "Full-Stack Developer." },
+  { start: 3.05, end: 3.20, text: "Mobile" },
+  { start: 3.25, end: 4.05, text: "App Developer." },
+  { start: 4.10, end: 4.30, text: "From AI" },
+  { start: 4.55, end: 5.15, text: "and machine learning" },
+  { start: 6.05, end: 6.60, text: "to scalable applications," },
+  { start: 6.65, end: 7.05, text: "I build technology" },
+  { start: 7.30, end: 8.10, text: "that solves real problems." },
+  { start: 8.15, end: 8.40, text: "Welcome to my workspace—" },
+  { start: 8.55, end: 9.65, text: "where ideas become products." }
 ];
 
 export default function TalkingPhoto() {
